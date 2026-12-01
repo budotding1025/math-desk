@@ -71,8 +71,8 @@ window.MATH_DESK_DATA = {
       short: "条形统计图",
       examPdf: "printables/u06/04-考前测试/U6_四上_第六单元_条形统计图_试卷.pdf",
       examAnswerPdf: "printables/u06/04-考前测试/U6_四上_第六单元_条形统计图_答案.pdf",
-      examComplete: false,
-      examPages: 0,
+      examComplete: true,
+      examPages: 4,
       wrongPdf: "printables/u06/05-错题库/u06-错题重练-模板.pdf",
     },
     {

@@ -14,6 +14,7 @@ from pathlib import Path
 import pymupdf
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
@@ -51,6 +52,7 @@ OUT_MAP = {
     "u03": ROOT / "printables" / "u03" / "04-考前测试" / "U3_四上_第三单元_三位数乘两位数",
     "u04": ROOT / "printables" / "u04" / "04-考前测试" / "U4_四上_第四单元_加法模型和乘法模型",
     "u05": ROOT / "printables" / "u05" / "04-考前测试" / "U5_四上_第五单元_平行四边形和梯形",
+    "u06": ROOT / "printables" / "u06" / "04-考前测试" / "U6_四上_第六单元_条形统计图",
 }
 UNIT_DIRS = {
     "u01": "u01-大数的认识",
@@ -58,6 +60,7 @@ UNIT_DIRS = {
     "u03": "u03-三位数乘两位数",
     "u04": "u04-加法模型和乘法模型",
     "u05": "u05-平行四边形和梯形",
+    "u06": "u06-条形统计图",
 }
 ANSWER_MD = {
     "u01": ROOT / "answers" / "U1_四上_第一单元_大数的认识-参考答案.md",
@@ -65,6 +68,7 @@ ANSWER_MD = {
     "u03": ROOT / "answers" / "U3_四上_第三单元_多位数乘两位数-参考答案.md",
     "u04": ROOT / "answers" / "U4_四上_第四单元_加法模型和乘法模型-参考答案.md",
     "u05": ROOT / "answers" / "U5_四上_第五单元_平行四边形和梯形-参考答案.md",
+    "u06": ROOT / "answers" / "U6_四上_第六单元_条形统计图-参考答案.md",
 }
 
 
@@ -118,6 +122,55 @@ def gap(doc, pt: float = 14):
 def write_lines(doc, n: int = 2, width: str = "________________________________"):
     for _ in range(n):
         q(doc, f"　　{width}", space_after=6)
+
+
+def _clear_table_borders(table) -> None:
+    tbl = table._tbl
+    tblPr = tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        el = OxmlElement(f"w:{edge}")
+        el.set(qn("w:val"), "nil")
+        el.set(qn("w:sz"), "0")
+        el.set(qn("w:space"), "0")
+        el.set(qn("w:color"), "auto")
+        borders.append(el)
+    tblPr.append(borders)
+
+
+def cell_para(cell, text, *, size=SIZE_OPT, bold=False, space_after=1):
+    cell.text = ""
+    p = cell.paragraphs[0]
+    pf = p.paragraph_format
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(space_after)
+    pf.line_spacing = 1.15
+    run = p.add_run(text)
+    set_run_font(run, size=size, bold=bold)
+    return p
+
+
+def add_cell_image(cell, path: Path, width_cm: float):
+    p = cell.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = p.add_run()
+    run.add_picture(str(path), width=Cm(width_cm))
+
+
+def grid_table(doc, rows, *, size=10):
+    tb = doc.add_table(rows=len(rows), cols=len(rows[0]))
+    tb.style = "Table Grid"
+    for ri, row in enumerate(rows):
+        for ci, val in enumerate(row):
+            cell = tb.rows[ri].cells[ci]
+            cell.text = ""
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(4)
+            run = p.add_run(str(val))
+            set_run_font(run, size=size, bold=(ri == 0))
+    return tb
 
 
 def add_image(doc, path: Path, width_cm: float, *, space_before: float = 4, space_after: float = 8):
@@ -909,12 +962,162 @@ def u05_p4() -> Document:
     return doc
 
 
+# ——— U6 条形统计图 ———
+def u06_p1() -> Document:
+    doc = new_doc()
+    paper_header(doc, "第六单元")
+    section(doc, "一、填空。")
+    q(
+        doc,
+        "1. “五岳”是我国传统文化中五大名山的总称，分别为东岳泰山、西岳华山、南岳衡山、北岳恒山、中岳嵩山。"
+        "如图是我国“五岳”海拔统计图，根据统计图回答问题。",
+        space_after=3,
+    )
+    add_image(doc, DIAG / "u6_wuyue.jpg", 12.2, space_before=2, space_after=4)
+    q(doc, "　　（1）图中纵轴每格代表（　　　　）米。", space_after=6)
+    q(doc, "　　（2）“五岳”中（　　　　）海拔最高，是（　　　　）米；（　　　　）最低，是（　　　　）米。", space_after=6)
+    q(doc, "　　（3）“五岳”海拔从高到低排序依次是：（　　）＞（　　）＞（　　）＞（　　）＞（　　）。", space_after=8)
+    q(
+        doc,
+        "2. 乐乐和思思在研学中了解到水资源是有限的，节约用水十分重要。她们各自调查了自己家 2025 年各季度用水量的情况，"
+        "用统计图做了对比分析。",
+        space_after=3,
+    )
+    add_image(doc, DIAG / "u6_water.jpg", 13.0, space_before=2, space_after=4)
+    q(doc, "　　（1）乐乐家第二季度的用水量是（　　　　）吨。", space_after=6)
+    q(doc, "　　（2）思思家用水量最少的是第（　　　　）季度。", space_after=6)
+    q(doc, "　　（3）乐乐家用水量和思思家相比，在第（　　　　）季度相差最多，相差了（　　　　）吨。", space_after=4)
+    footer(doc, "第六单元", 1, 4)
+    return doc
+
+
+def u06_p2() -> Document:
+    doc = new_doc()
+    q(doc, "3. 东东调查了四年级学生喜欢《西游记》人物的情况。", space_after=2)
+    add_image(doc, DIAG / "u6_xiyou.jpg", 12.2, space_before=1, space_after=2)
+    q(
+        doc,
+        "　　（1）观察上面的统计图，东东在调查 10 人喜欢《西游记》人物的情况中，喜欢（　　　　）的人最多，有（　　）人；"
+        "在调查 50 人喜欢《西游记》人物的情况中，喜欢（　　　　）的人最多，有（　　）人。",
+        space_after=4,
+    )
+    q(doc, "　　（2）想一想：两幅统计图都是调查喜欢《西游记》人物的情况，为什么结果不同？", space_after=2)
+    gtb = doc.add_table(rows=1, cols=2)
+    _clear_table_borders(gtb)
+    gtb.columns[0].width = Cm(3.2)
+    gtb.columns[1].width = Cm(12.5)
+    add_cell_image(gtb.cell(0, 0), DIAG / "u6_girl.jpg", 2.4)
+    cell_para(gtb.cell(0, 1), "　　________________________________________________", size=SIZE_BODY, space_after=6)
+    p2 = gtb.cell(0, 1).add_paragraph()
+    p2.paragraph_format.space_after = Pt(4)
+    r2 = p2.add_run("　　________________________________________________")
+    set_run_font(r2, size=SIZE_BODY)
+    gap(doc, 2)
+    section(doc, "二、选一选。")
+    q(doc, "1. 把一张统计表画成条形统计图，“以 1 代表 5”，如果条形太长那么可以（　　）。", space_after=2)
+    q(doc, "　　① 以 1 代表 1　　② 以 1 代表 10　　③ 把表中数据改小　　④ 把表中数据改大", size=SIZE_OPT, space_after=3)
+    q(doc, "2. 如图，这幅条形统计图统计的内容可能是（　　）。", space_after=2)
+    q2 = doc.add_table(rows=1, cols=2)
+    _clear_table_borders(q2)
+    q2.columns[0].width = Cm(10.8)
+    q2.columns[1].width = Cm(5.0)
+    left = q2.cell(0, 0)
+    cell_para(left, "① 东东 6～10 岁的身高", space_after=2)
+    p = left.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.line_spacing = 1.15
+    run = p.add_run("② 北京市 8 至 12 月份的月平均气温")
+    set_run_font(run, size=SIZE_OPT)
+    p = left.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.line_spacing = 1.15
+    run = p.add_run("③ 四年级 5 个班参加轮滑社团的人数")
+    set_run_font(run, size=SIZE_OPT)
+    p = left.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.line_spacing = 1.15
+    run = p.add_run("④ 某商场一天四种品牌矿泉水的销售情况")
+    set_run_font(run, size=SIZE_OPT)
+    add_cell_image(q2.cell(0, 1), DIAG / "u6_mc2_chart.jpg", 4.0)
+    gap(doc, 4)
+    q(
+        doc,
+        "3. 学校举办“读书节”活动，乐乐调查了哪类图书最受同学欢迎，并将调查的结果制成如下统计表。"
+        "与统计表中表示的信息相一致的统计图是（　　）。",
+        space_after=2,
+    )
+    grid_table(doc, [
+        ["图书种类", "科技类", "文学类", "漫画类", "故事类"],
+        ["人数", "15", "3", "27", "15"],
+    ])
+    gap(doc, 4)
+    add_image(doc, DIAG / "u6_books_mc.jpg", 12.2, space_before=1, space_after=2)
+    footer(doc, "第六单元", 2, 4)
+    return doc
+
+
+def u06_p3() -> Document:
+    doc = new_doc()
+    q(doc, "4. 观察统计图，下列哪个结论是正确的？（　　）", space_after=2)
+    add_image(doc, DIAG / "u6_sports.jpg", 11.0, space_before=1, space_after=3)
+    q(doc, "　　① 四年级比五年级有更多的同学喜欢游泳。", size=SIZE_OPT, space_after=1)
+    q(doc, "　　② 四年级和五年级大部分同学都喜欢跑步。", size=SIZE_OPT, space_after=1)
+    q(doc, "　　③ 喜欢跑步的人数，五年级比四年级多。", size=SIZE_OPT, space_after=1)
+    q(doc, "　　④ 喜欢滑冰的人数，五年级是四年级的 2 倍。", size=SIZE_OPT, space_after=6)
+    section(doc, "三、列竖式计算。")
+    q(doc, "268×45＝                    109×23＝", space_after=4)
+    gap(doc, 52)
+    section(doc, "四、解决问题。")
+    q(
+        doc,
+        "1. 李叔叔打算选择两种不同的交通方式上班，第一周坐公交车，第二周骑自行车。"
+        "下面是他这两周每天上班路上所用时间的情况统计表。",
+        space_after=3,
+    )
+    grid_table(doc, [
+        ["交通方式", "星期一", "星期二", "星期三", "星期四", "星期五"],
+        ["坐公交车", "34", "30", "45", "27", "39"],
+        ["骑自行车", "38", "36", "35", "37", "34"],
+    ])
+    gap(doc, 4)
+    q(doc, "　　（单位：分）", size=9, space_after=4)
+    q(doc, "　　（1）根据统计表中的数据，将下面统计图补充完整。", space_after=3)
+    add_image(doc, DIAG / "u6_commute.jpg", 12.6, space_before=1, space_after=4)
+    footer(doc, "第六单元", 3, 4)
+    return doc
+
+
+def u06_p4() -> Document:
+    doc = new_doc()
+    q(doc, "　　（2）观察条形统计图，星期（　　　　）和星期（　　　　）李叔叔骑自行车上班所用的时间少于坐公交车所用的时间。", space_after=8)
+    q(doc, "　　（3）根据以上数据，你建议李叔叔今后上班采用哪种出行方式？请说明你的理由。", space_after=4)
+    write_lines(doc, 4, width="________________________________________________")
+    q(
+        doc,
+        "2. 2023 年中国汽车出口首次超过日本跃居世界首位，成为全球最大的汽车出口国。",
+        space_after=3,
+    )
+    add_image(doc, DIAG / "u6_cars.jpg", 13.6, space_before=2, space_after=4)
+    q(doc, "　　（1）2019－2025 年期间，中国汽车出口量最少的是（　　　　）年，出口量是（　　　　）万辆。", space_after=8)
+    q(
+        doc,
+        "　　（2）2019 年日本汽车出口量比中国多（　　　　）万辆。（　　　　）年中国汽车出口量和日本汽车出口量相差最多，"
+        "多出口（　　　　）万辆。",
+        space_after=8,
+    )
+    q(doc, "　　（3）根据上面的数据信息，请你预测一下中国 2026 年的汽车出口量可能是（　　　　）万辆，把理由写在下面。", space_after=4)
+    write_lines(doc, 3, width="________________________________________________")
+    footer(doc, "第六单元", 4, 4)
+    return doc
+
+
 PAGE_BUILDERS = {
     "u01": [u01_p1, u01_p2, u01_p3, u01_p4],
     "u02": [u02_p1, u02_p2, u02_p3, u02_p4],
     "u03": [u03_p1, u03_p2, u03_p3, u03_p4],
     "u04": [u04_p1, u04_p2, u04_p3, u04_p4],
     "u05": [u05_p1, u05_p2, u05_p3, u05_p4],
+    "u06": [u06_p1, u06_p2, u06_p3, u06_p4],
 }
 
 
@@ -1002,6 +1205,7 @@ def main() -> int:
                 "u03": "第三单元 · 三位数乘两位数",
                 "u04": "第四单元 · 加法模型和乘法模型",
                 "u05": "第五单元 · 平行四边形和梯形",
+                "u06": "第六单元 · 条形统计图",
             }[uid]
             ans_docx = Path(str(stem) + "_答案.docx")
             ans_pdf = Path(str(stem) + "_答案.pdf")
