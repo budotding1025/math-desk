@@ -66,7 +66,9 @@
       .split("/")
       .map((seg) => encodeURIComponent(seg))
       .join("/");
-    return new URL(encoded, new URL("./", window.location.href)).href;
+    const href = new URL(encoded, new URL("./", window.location.href)).href;
+    if (/\.pdf$/i.test(rel)) return href + (href.includes("?") ? "&" : "?") + "v=20241211-u5";
+    return href;
   }
 
   function fileNameFromPath(path, fallback) {
