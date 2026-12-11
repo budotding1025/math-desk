@@ -873,63 +873,104 @@ def u05_p1() -> Document:
 
 
 def u05_p2() -> Document:
+    """内容多：必须 Word 单页矢量字；溢出后 fit_one 会整页位图缩放，字变小。"""
     doc = new_doc()
     section(doc, "二、选一选。")
-    q(doc, "1. 一个图形被挡住一部分，如图所示，这个图形不可能是（　　）。", size=SIZE_BODY, space_after=2)
-    add_image(doc, DIAG / "u5_obscured_exact.jpg", 5.0, space_before=1, space_after=2)
-    q(doc, "　　① 等腰梯形　　② 平行四边形　　③ 长方形　　④ 直角梯形", size=SIZE_OPT, space_after=6)
-    q(doc, "2. 在一个等腰梯形中画一条直线，不能把它分成两个完全相同的（　　）。", size=SIZE_BODY, space_after=2)
-    q(doc, "　　① 梯形　　② 平行四边形　　③ 三角形　　④ 长方形", size=SIZE_OPT, space_after=6)
-    q(doc, "3. 两组对边分别平行的四边形是（　　）。", size=SIZE_BODY, space_after=2)
-    q(doc, "　　① 直角梯形　　② 平行四边形　　③ 三角形　　④ 等腰梯形", size=SIZE_OPT, space_after=6)
-    q(doc, "4. 如图，用圆规比较线段 AB、CD 的长短，结果正确的是（　　）。", size=SIZE_BODY, space_after=2)
-    add_image(doc, DIAG / "u5_compass_exact.jpg", 6.8, space_before=1, space_after=2)
-    q(doc, "　　① CD＞AB　　② CD＝AB　　③ CD＜AB　　④ 无法确定", size=SIZE_OPT, space_after=6)
-    q(
-        doc,
-        "5. 如图，在梯形 ABCD 中，AD∥BC。将点 D 沿 AD 所在的直线向左平移，"
-        "直到与 A 重合后停止运动。这个图形的变化顺序是（　　）。",
+    r1 = doc.add_table(rows=1, cols=2)
+    _clear_table_borders(r1)
+    r1.columns[0].width = Cm(11.8)
+    r1.columns[1].width = Cm(5.0)
+    left = r1.cell(0, 0)
+    cell_para(left, "1. 一个图形被挡住一部分，如图所示，这个图形不可能是（　　）。", size=SIZE_BODY, space_after=2)
+    p = left.add_paragraph()
+    p.paragraph_format.space_after = Pt(1)
+    p.paragraph_format.line_spacing = 1.15
+    run = p.add_run("　　① 等腰梯形　　② 平行四边形")
+    set_run_font(run, size=SIZE_OPT)
+    p = left.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.line_spacing = 1.15
+    run = p.add_run("　　③ 长方形　　④ 直角梯形")
+    set_run_font(run, size=SIZE_OPT)
+    add_cell_image(r1.cell(0, 1), DIAG / "u5_obscured_exact.jpg", 4.2)
+    gap(doc, 3)
+    q(doc, "2. 在一个等腰梯形中画一条直线，不能把它分成两个完全相同的（　　）。", space_after=1)
+    q(doc, "　　① 梯形　　② 平行四边形　　③ 三角形　　④ 长方形", size=SIZE_OPT, space_after=3)
+    q(doc, "3. 两组对边分别平行的四边形是（　　）。", space_after=1)
+    q(doc, "　　① 直角梯形　　② 平行四边形　　③ 三角形　　④ 等腰梯形", size=SIZE_OPT, space_after=3)
+    r4 = doc.add_table(rows=1, cols=2)
+    _clear_table_borders(r4)
+    r4.columns[0].width = Cm(8.5)
+    r4.columns[1].width = Cm(8.3)
+    left = r4.cell(0, 0)
+    cell_para(left, "4. 如图，用圆规比较线段 AB、CD 的长短，结果正确的是（　　）。", size=SIZE_BODY, space_after=2)
+    for opt in ("① CD＞AB", "② CD＝AB", "③ CD＜AB", "④ 无法确定"):
+        p = left.add_paragraph()
+        p.paragraph_format.space_after = Pt(1)
+        p.paragraph_format.line_spacing = 1.15
+        run = p.add_run(opt)
+        set_run_font(run, size=SIZE_OPT)
+    add_cell_image(r4.cell(0, 1), DIAG / "u5_compass_exact.jpg", 7.2)
+    gap(doc, 3)
+    r5 = doc.add_table(rows=1, cols=2)
+    _clear_table_borders(r5)
+    r5.columns[0].width = Cm(10.2)
+    r5.columns[1].width = Cm(6.6)
+    left = r5.cell(0, 0)
+    cell_para(
+        left,
+        "5. 如图，在梯形 ABCD 中，AD∥BC。将点 D 沿 AD 所在的直线向左平移，直到与 A 重合后停止运动。"
+        "这个图形的变化顺序是（　　）。",
         size=SIZE_BODY,
         space_after=2,
     )
-    add_image(doc, DIAG / "u5_trap_motion_exact.jpg", 6.2, space_before=1, space_after=2)
-    q(doc, "　　① 梯形→平行四边形→梯形", size=SIZE_OPT, space_after=2)
-    q(doc, "　　② 梯形→平行四边形→三角形", size=SIZE_OPT, space_after=2)
-    q(doc, "　　③ 梯形→三角形→平行四边形→梯形", size=SIZE_OPT, space_after=2)
-    q(doc, "　　④ 梯形→平行四边形→梯形→三角形", size=SIZE_OPT, space_after=6)
+    for opt in (
+        "① 梯形→平行四边形→梯形",
+        "② 梯形→平行四边形→三角形",
+        "③ 梯形→三角形→平行四边形→梯形",
+        "④ 梯形→平行四边形→梯形→三角形",
+    ):
+        p = left.add_paragraph()
+        p.paragraph_format.space_after = Pt(1)
+        p.paragraph_format.line_spacing = 1.15
+        run = p.add_run(opt)
+        set_run_font(run, size=SIZE_OPT)
+    add_cell_image(r5.cell(0, 1), DIAG / "u5_trap_motion_exact.jpg", 5.8)
+    gap(doc, 4)
     section(doc, "三、解决问题。")
-    q(doc, "1. 按要求画出图形。", space_after=4)
+    q(doc, "1. 按要求画出图形。", space_after=2)
     q(doc, "　　（1）过点 P 画角两边的垂线。", space_after=2)
-    add_image(doc, DIAG / "u5_angle_P_exact.jpg", 5.5, space_before=1, space_after=6)
+    add_image(doc, DIAG / "u5_angle_P_exact.jpg", 5.0, space_before=0, space_after=3)
     q(doc, "　　（2）分别过直线 l 上方的点 A、下方的点 B 画已知直线 l 的垂线。", space_after=2)
-    add_image(doc, DIAG / "u5_line_AB_exact.jpg", 7.0, space_before=1, space_after=4)
-    q(doc, "　　这两条垂线的位置关系是（　　）。", space_after=4)
+    add_image(doc, DIAG / "u5_line_AB_exact.jpg", 6.8, space_before=0, space_after=2)
+    q(doc, "　　你所画的两条垂线的位置关系是互相（　　）。", space_after=2)
     footer(doc, "第五单元", 2, 4)
     return doc
 
 
 def u05_p3() -> Document:
+    """作答空留给画图，但仍须单页矢量字，禁止 fit_one 压成小字。"""
     doc = new_doc()
     q(doc, "　　（3）画出从 P 点到直线的最短线段，再量出它的长度是（　　）毫米。", space_after=2)
-    add_image(doc, DIAG / "u5_p_to_line.jpg", 9.0, space_before=2, space_after=8)
-    q(doc, "　　（4）画一个长 4 厘米、宽 3 厘米的长方形。", space_after=6)
-    gap(doc, 80)
+    add_image(doc, DIAG / "u5_p_to_line.jpg", 6.5, space_before=1, space_after=3)
+    q(doc, "　　（4）画一个长 4 厘米、宽 3 厘米的长方形。", space_after=3)
+    gap(doc, 92)
     q(doc, "2. 测量并回答问题。", space_after=2)
-    add_image(doc, DIAG / "u5_parallelogram_measure.jpg", 9.0, space_before=2, space_after=4)
-    q(doc, "　　（1）量出平行四边形四条边的长度，并填在横线上。", space_after=4)
-    q(doc, "　　AB＝________，BC＝________，CD＝________，DA＝________。", space_after=4)
-    q(doc, "　　通过测量边长可以知道：________________________________。", space_after=8)
-    q(doc, "　　（2）量出平行四边形四个角的度数，并填在横线上。", space_after=4)
-    q(doc, "　　∠A＝________，∠B＝________，∠C＝________，∠D＝________。", space_after=4)
-    q(doc, "　　通过测量角的度数，我发现：________________________________。", space_after=8)
-    q(doc, "3. 看图回答问题。", space_after=4)
+    add_image(doc, DIAG / "u5_parallelogram_measure.jpg", 6.8, space_before=1, space_after=3)
+    q(doc, "　　（1）量出平行四边形四条边的长度，并填在横线上。", space_after=2)
+    q(doc, "　　AB＝________，BC＝________，CD＝________，DA＝________。", space_after=2)
+    q(doc, "　　通过测量边长可以知道：________________________________。", space_after=4)
+    q(doc, "　　（2）量出平行四边形四个角的度数，并填在横线上。", space_after=2)
+    q(doc, "　　∠A＝________，∠B＝________，∠C＝________，∠D＝________。", space_after=2)
+    q(doc, "　　通过测量角的度数，我发现：________________________________。", space_after=4)
+    q(doc, "3. 看图回答问题。", space_after=2)
     q(
         doc,
         "　　（1）下面是一条公路的示意图，点 P 处是一个公园。从公园修一条路直达公路 AO 段，"
         "要使修的路最短，应该怎么修？请在图上画出来。",
         space_after=2,
     )
-    add_image(doc, DIAG / "u5_road_AO.jpg", 10.0, space_before=2, space_after=4)
+    add_image(doc, DIAG / "u5_road_AO.jpg", 8.0, space_before=1, space_after=2)
     footer(doc, "第五单元", 3, 4)
     return doc
 
