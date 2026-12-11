@@ -67,7 +67,7 @@
       .map((seg) => encodeURIComponent(seg))
       .join("/");
     const href = new URL(encoded, new URL("./", window.location.href)).href;
-    if (/\.pdf$/i.test(rel)) return href + (href.includes("?") ? "&" : "?") + "v=20241211-u5";
+    if (/\.pdf$/i.test(rel)) return href + (href.includes("?") ? "&" : "?") + "v=20241211-u5b";
     return href;
   }
 
